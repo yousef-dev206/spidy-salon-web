@@ -27,7 +27,6 @@ class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8'],
             'phone' => [ 'string', 'max:20', 'unique:users'],
-            'role' => ['nullable', 'in:customer,barber,admin'],
             'avatar' => ['nullable', 'string'],
         ];
     }

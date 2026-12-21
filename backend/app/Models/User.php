@@ -28,6 +28,11 @@ class User extends Authenticatable
         'avatar',
     ];
 
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
     /**
      * The attributes that should be hidden for serialization.
      *
