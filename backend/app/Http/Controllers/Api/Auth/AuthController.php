@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -65,6 +66,27 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Profile retrieved successfully',
             'user' => new UserResource($request->user()),
+        ]);
+    }
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        $user = $request->user();
+        // echo "User ID: " . $user->id; // Debugging line to check if the user is retrieved correctly
+        echo "Request Data: " . json_encode($request->all()); // Debugging line to check the request data
+        $validatedData = $request->validated();
+
+        if ($request->hasFile('avatar')) {
+            // Handle avatar upload logic here
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $validatedData['avatar'] = $avatarPath;
+        }
+
+        $user->update($validatedData);
+        // echo "User updated: " . json_encode($user); // Debugging line to check if the user is updated correctly
+        // echo "Validated Data: " . json_encode($validatedData); // Debugging line to check the validated data
+        return response()->json([
+            'message' => 'Profile updated successfully',
+            'user' => new UserResource($user),
         ]);
     }
 }
