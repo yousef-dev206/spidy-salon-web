@@ -25,8 +25,9 @@ class BarberRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'required|string|max:20',
+            'phone' => 'required|unique:users,phone|string|max:20',
             'password' => 'required|string|min:8',
+            'avatar' => 'nullable|image|max:2048',
         ];
     }
 }

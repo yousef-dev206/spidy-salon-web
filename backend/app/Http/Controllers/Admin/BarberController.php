@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BarberRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+Use App\Http\Resources\UserResource;
 
 class BarberController extends Controller
 {
@@ -26,15 +28,18 @@ class BarberController extends Controller
      */
     public function store(BarberRequest $request)
     {
+        $validatedData = $request->validated();
         $barber = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
+            'name' => $validatedData['name'],
+            'email' => $validatedData['email'],
+            'phone' => $validatedData['phone'],
             'role' => 'barber',
+            'password' => bcrypt($validatedData['password']),
+            'avatar' => $validatedData['avatar'] ?? null,
         ]);
         return response()->json([
             'message' => 'Barber created successfully',
-            'data' => $barber
+            'data' => UserResource::make($barber)
         ], 201);
         }
 
@@ -53,16 +58,24 @@ class BarberController extends Controller
 
         return response()->json([
             'message' => 'Barber retrieved successfully',
-            'data' => $barber
+            'data' => UserResource::make($barber)
         ]);
     }
 
 
-    public function update(BarberRequest $request, string $id)
+    public function update(Request $request, string $id)
     {
         $barber = User::where('role', 'barber')->findOrFail($id);
+        $data = $request->only(['name', 'email', 'phone', 'password', 'avatar']);
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'email' => 'sometimes|required|email|unique:users,email,' . $barber->id,
+            'phone' => 'sometimes|required|string|max:20|unique:users,phone,' . $barber->id,
+            'password' => 'sometimes|required|string|min:8',
+            'avatar' => 'nullable|image|max:2048',
+        ]);
 
-        $data = $request->validated();
+        
 
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -74,7 +87,7 @@ class BarberController extends Controller
 
         return response()->json([
             'message' => 'Barber updated successfully',
-            'data' => $barber
+            'data' => UserResource::make($barber)
         ]);
     }
 
